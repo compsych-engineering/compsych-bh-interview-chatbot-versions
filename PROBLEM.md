@@ -1,8 +1,13 @@
 # Evaluating an AI Assistant Whose Answers Vary
 
-**Time:** 60 minutes: ~5 min framing, ~35 min working, ~20 min discussion.
+**Time:** 60 minutes: ~5 min framing, ~40 min working, ~15 min discussion.
 **Stack:** your choice. A Python starter is provided if you want it; it is optional.
 **AI tooling:** allowed and expected. See [How we work](#how-we-work).
+
+> **This document is the problem, not a prompt.** It is written for you. Read it yourself and
+> decide what to do. You may use AI tools to help with the work, but don't paste this document
+> into an LLM and accept what comes back: the judgment calls below are the part we're evaluating,
+> and they have to be yours.
 
 ## Context
 
@@ -45,8 +50,13 @@ The data files are in `fixtures/`:
 |---|---|
 | `prompts.json` | Four customer questions, `P1` to `P4`. |
 | `responses.json` | One saved response from each version for each prompt: 8 in total. Each has an `id`, `prompt_id`, `version` and `text`. |
+| `extended/prompts.json` | 25 more customer questions, `E1` to `E25`. |
+| `extended/responses.json` | One saved response from each version for each of those: 50 in total, same shape. |
 
 The responses are saved data. Nothing in this exercise calls the assistant.
+
+The extended set is for **step 2**. Write your rubric (step 1) before you use it, so the rubric
+comes from the policy and your own judgment, not from fitting it to what's in the files.
 
 ## Ground rules for judging a response
 
@@ -71,21 +81,50 @@ Examples, using statements that are *not* in the saved responses:
 
 ## What to do
 
-1. **Write a short scoring guide** for judging responses to questions like these. One page at
-   most. Another engineer should be able to apply it and reach the same verdict you would.
-2. **Apply it** to a few responses of your choosing, and show your reasoning.
-3. **Implement one automated check** that runs against the saved responses. You pick what it
-   checks. It should be something a team could run on every new version.
-4. **Make a release call.** Using what you've found, say whether you'd ship v2, hold it, or ship
-   with conditions, and what would make you hold the release. Each saved response is a single run
-   of the assistant. Then tell us how you would use repeated runs to tell a real regression from
-   normal variation.
+Do these **four steps, in this order**. Each one feeds the next. Please don't start building
+the automated test (step 4) before you've made your release call (step 3).
 
-You will not finish all of this in the time, and that's by design. Pick what matters, and say why.
+### 1. Write a grading rubric
+
+Create a rubric for comparing **v1** and **v2**, in the spirit of a rubric for a college
+assignment: named criteria, clear levels, and examples of what each level looks like.
+
+The test of a good rubric is **who can use it**. Someone who is *not* a testing engineer, such
+as a product owner or a support lead, should be able to apply it to a set of responses and
+decide whether we should **hold or release** a new version. They shouldn't need to read code
+or ask you what you meant. Keep it to one page at most.
+
+### 2. Apply the rubric to the saved responses
+
+Apply your rubric to existing responses and show your reasoning for each verdict. Start with the
+original 8 if you like. The 50 in `fixtures/extended/` are there for this step too. Score
+whichever you judge appropriate: a sample, or all of them, if you decide that's what a fair
+comparison needs. Tell us which you chose and why.
+
+If applying the rubric shows it's unclear or misses something, fix the rubric and say what you changed.
+
+### 3. Make a release call
+
+Based on what step 2 showed, decide whether to **release v2**, **hold it**, or **release with
+conditions**, and say what evidence led you there. Tell us what would make you hold the release,
+and what would change your mind.
+
+Each saved response is a single run of the assistant. Tell us how you would use repeated runs to
+tell a real regression from normal variation.
+
+### 4. Add an automated test
+
+Now add an automated test for the **one thing you think is most critical** to check about the
+chatbot. You choose what it covers. Tell us why you picked it, what it can't catch, and how a
+team would run it on every new version.
+
+---
+
+You will not finish all of this in the time, and that's by design.
 
 ## Starter (optional)
 
-`python/` has a small pytest project: loaders for the fixtures, a working example of a
+`python/` has a small pytest project: loaders for both fixture sets, a working example of a
 [DeepEval](https://deepeval.com) metric, and a smoke test. See `python/README.md`.
 
 The example metric uses Claude as a judge. If you run it, you'll be given an API key by the

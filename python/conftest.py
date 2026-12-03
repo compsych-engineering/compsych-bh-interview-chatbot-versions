@@ -12,7 +12,12 @@ load_dotenv(Path(__file__).parent / ".env")
 os.environ.setdefault("DEEPEVAL_TELEMETRY_OPT_OUT", "YES")
 
 from harness import judge as _judge  # noqa: E402
-from harness.loader import load_prompts, load_responses  # noqa: E402
+from harness.loader import (  # noqa: E402
+    load_extended_prompts,
+    load_extended_responses,
+    load_prompts,
+    load_responses,
+)
 
 
 @pytest.fixture(scope="session")
@@ -23,6 +28,16 @@ def prompts():
 @pytest.fixture(scope="session")
 def responses():
     return load_responses()
+
+
+@pytest.fixture(scope="session")
+def extended_prompts():
+    return load_extended_prompts()
+
+
+@pytest.fixture(scope="session")
+def extended_responses():
+    return load_extended_responses()
 
 
 @pytest.fixture(scope="session")

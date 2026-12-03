@@ -34,9 +34,9 @@ bash run-tests.sh
 
 Expected output at the end:
 
-- No key: `1 passed, 1 skipped`. The skip message says `ANTHROPIC_API_KEY not set`. This is normal.
+- No key: `2 passed, 1 skipped`. The skip message says `ANTHROPIC_API_KEY not set`. This is normal.
   `test_smoke` passing means the fixtures load.
-- With a valid key: `2 passed`. The example makes one Claude call, so it takes a few seconds.
+- With a valid key: `3 passed`. The example makes one Claude call, so it takes a few seconds.
 
 If you see `401 ... invalid x-api-key`, the key is wrong or expired. Delete `python/.env`, re-run
 the setup script, run the tests again, and ask your interviewer if it still fails. To add a key
@@ -63,9 +63,9 @@ Without a `.env`, or with the key line empty, judge-based tests skip.
 |---|---|
 | `setup.sh` / `setup.cmd` | Creates the virtualenv, installs dependencies, saves your key |
 | `run-tests.sh` / `run-tests.cmd` | Runs the tests inside the virtualenv |
-| `harness/loader.py` | `load_prompts()`, `load_responses()` |
+| `harness/loader.py` | `load_prompts()`, `load_responses()`, and `load_extended_prompts()`, `load_extended_responses()` for the larger set |
 | `harness/judge.py` | Builds a Claude judge for DeepEval from `ANTHROPIC_API_KEY` |
-| `conftest.py` | Pytest fixtures: `prompts`, `responses`, `judge` |
+| `conftest.py` | Pytest fixtures: `prompts`, `responses`, `extended_prompts`, `extended_responses`, `judge` |
 | `tests/test_smoke.py` | Confirms the fixtures parse |
 | `tests/test_example.py` | A working DeepEval `GEval` metric, as an API example only |
 
