@@ -175,3 +175,37 @@ footer.wrap{padding:26px 0 36px;color:var(--muted);font-size:13px}
   .detail .row h2{font-size:17px}
   .pair section{padding:15px}
 }
+
+.runTotals,.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:23px 0}
+.runTotals{font-size:13px;color:var(--muted);margin-bottom:16px}
+.runTotals strong{display:block;font-size:clamp(23px,2.3vw,32px);line-height:1.25;color:var(--ink);letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.runTotals .passCount{color:var(--green)}
+.runTotals .failCount{color:var(--red)}
+.runNote{font-size:14px;color:var(--muted);margin:17px 0 22px;line-height:1.6;overflow-wrap:anywhere}
+.btn.purple{display:inline-flex;border-color:var(--accent);background:var(--accent);color:white}
+.btn.purple:hover{background:#4539ac}
+.runCard .btn{margin-top:25px}
+.choices label{display:grid;gap:7px;font-weight:600;font-size:13px}
+.choices select{width:100%;font-weight:400}
+#picker,.requestActions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#picker label{position:relative;cursor:pointer}
+#picker input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+#picker span{display:block;padding:6px 11px;min-width:49px;text-align:center;font-weight:600;font-size:14px;border-radius:7px;border:1px solid var(--line);color:var(--muted)}
+#picker input:checked+span{background:#efedff;border-color:#cfc9ff;color:#4432b7}
+#picker input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.request details{font-size:13px;margin-top:16px}
+.request summary{cursor:pointer;color:var(--muted)}
+.request pre{background:var(--paper);padding:13px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.request button:disabled{opacity:.55;cursor:default}
+.request [hidden]{display:none}
+@media(max-width:940px){
+  .choices{grid-template-columns:1fr 1fr}
+  .runTotals{gap:6px}
+}
+@media(max-width:460px){
+  .runTotals strong{font-size:22px}
+  .choices{grid-template-columns:1fr}
+  .runCard .row{flex-wrap:wrap}
+  .runCard .legend{gap:11px}
+  .requestActions>*{width:100%;justify-content:center}
+}

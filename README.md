@@ -11,6 +11,44 @@
 3. Read the [release decision](release_decision.md), including assumptions, disputed cases and how to test repeated runs.
 4. Run the [P2 payment check](python/tests/test_payment.py). It checks the final amount because both answers mention $300 but only one promises it.
 
+## Run smoke or regression on demand
+
+Open [Test reports](https://lakviat.github.io/compsych-bh-interview-chatbot-versions/#reports) to choose the suite, version, criteria and questions. Copy the request, open the linked GitHub editor, replace the JSON and commit to `codex/chatbot-release-review`. Only the workflow whose request file changed runs. No default-branch change, merge, API key or schedule is needed.
+
+| Suite | Scope | Request file | GitHub Actions |
+| --- | --- | --- | --- |
+| [Smoke](.github/workflows/smoke.yml) | P1–P4, up to 8 answers | [smoke.json](.github/requests/smoke.json) | [Smoke history](https://github.com/lakviat/compsych-bh-interview-chatbot-versions/actions/workflows/smoke.yml) |
+| [Regression](.github/workflows/regression.yml) | P1–P4 and E1–E25, up to 58 answers | [regression.json](.github/requests/regression.json) | [Regression history](https://github.com/lakviat/compsych-bh-interview-chatbot-versions/actions/workflows/regression.yml) |
+
+To run just the v2 payment checks for two questions, put this in the regression request.
+
+```json
+{
+  "run": 3,
+  "version": "v2",
+  "questions": ["P2", "E22"],
+  "criterion": "Payment",
+  "fail_on": "none"
+}
+```
+
+- Change `run` to repeat an identical selection. The dashboard generates a unique value.
+- Choose `both`, `v1` or `v2`. Use `"all"` or an array of question IDs.
+- Choose `all`, `Coverage`, `Payment`, `Missing facts` or `Explanation and next steps`. Inapplicable answers are excluded. A selection with no tests is an error.
+- With `fail_on` set to `none` the report publishes even when answers fail. Use `critical` or `any` to fail the job on critical findings or any issue. Configuration and execution errors always fail the job.
+
+**Read the run summary.** One test covers one answer. Its worst applicable finding counts once. Both minor and critical issues count as failed tests. Pass rate is passes divided by all selected applicable answers. Per-criterion rows overlap. The artifact contains `summary.md`, `answers.csv` and `junit.xml`. Pages links the full runs for this snapshot and each suite’s history for later reports.
+
+The [checks](python/harness/rubric.py) inspect saved text against the policy facts for each question. The [review grid](rubric_grades.csv) defines which checks apply. Its verdicts are used independently to test the checker. These English phrase patterns cannot judge arbitrary new wording. Review changed fixtures, update the grid and grades, and rebuild the snapshot before rerunning.
+
+With the Python environment below active, run either suite locally from the repository root. Reports go to `python/reports/`. Add `--request path/to/request.json` to test a selection without committing.
+
+```sh
+python python/run_rubric.py smoke
+python python/run_rubric.py regression
+```
+
+
 ## Run locally
 
 Use Python 3.10 or newer. The offline suite only needs pytest and python-dotenv. The optional [Claude example](python/README.md) requires the remaining dependencies and a key. Leave the key unset for an offline run.

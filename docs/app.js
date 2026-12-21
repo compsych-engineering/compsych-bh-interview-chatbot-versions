@@ -56,7 +56,7 @@ function overview() {
       <p>v2 introduced <b>${matching("New critical").length} new critical errors</b> and fixed ${matching("Fixed").length}. Employees could be promised the wrong payment or coverage.</p>
       <a href="#decision" class="btn light">See decision ${icon("arrow")}</a>
     </section>
-    <section class="panel quality"><h2>Answer quality</h2>${distributions()}</section>
+    <section class="panel quality"><div class="row"><h2>Answer quality</h2><a class="textlink" href="#reports">Test reports ${icon("arrow")}</a></div>${distributions()}</section>
   </div>
   <section class="panel matrixPanel">
     <div class="row"><h2>Results by question</h2><a class="textlink" href="#responses">Browse all answers ${icon("arrow")}</a></div>
@@ -151,6 +151,93 @@ function automation(){
     <p>The supplied v2 answer fails. The default demo suite marks this known failure as expected. Setting <code>CHECK_VERSION</code> makes the check block a wrong, missing or unclear payment.</p>
     <h3>Limits</h3><p>This checks common dollar phrases for a single question. It can miss unusual wording, negation or a wrong explanation. Review unclear results manually. Use separate questions for other policy rules.</p></section>`;
 }
+const repo = "https://github.com/lakviat/compsych-bh-interview-chatbot-versions";
+const branch = "codex/chatbot-release-review";
+// Verified full runs from the same commit. Custom runs are available in each history.
+const fullRuns = [
+  {suite:"Smoke", id:50851064039, total:8, passed:4, minor:1, critical:3},
+  {suite:"Regression", id:50851064038, total:58, passed:38, minor:2, critical:18}
+];
+function reportCard({suite,id,total,passed,minor,critical}) {
+  const percent = 100*passed/total;
+  return `<section class="panel runCard">
+    <div class="row"><h2>${suite}</h2><a href="${repo}/actions/workflows/${suite.toLowerCase()}.yml" class="textlink">All ${suite.toLowerCase()} runs ${icon("arrow")}</a></div>
+    <div class="runTotals">
+      <div>Tests<strong>${total}</strong></div>
+      <div>Passed<strong class="passCount">${passed}</strong></div>
+      <div>Failed<strong class="failCount">${total-passed}</strong></div>
+      <div>Pass rate<strong>${percent.toFixed(1)}%</strong></div>
+    </div>
+    <div class="bar" aria-hidden="true"><i class="Pass" style="flex:${passed}"></i><i class="Minor" style="flex:${minor}"></i><i class="Critical" style="flex:${critical}"></i></div>
+    <div class="legend"><span><i class="dot Pass"></i>${passed} pass</span><span><i class="dot Minor"></i>${minor} minor</span><span><i class="dot Critical"></i>${critical} critical</span></div>
+    <a href="${repo}/actions/runs/${id}" class="btn purple">View ${suite.toLowerCase()} report ${icon("arrow")}</a>
+  </section>`;
+}
+function reports(){
+  return heading("GitHub Actions reports","Full runs #2 · Both versions · All four criteria · Commit 05ea66b") +
+    `<div class="split">${fullRuns.map(reportCard).join("")}</div>
+    <p class="runNote">Each answer counts once. Both minor and critical issues fail a test. Smoke covers the first four questions, which are also in regression. Open a report for the breakdown and downloads, or use the run history for later selections.</p>
+    <section class="panel request">
+      <div class="row"><h2>Choose tests</h2><span class="tag" id="size" aria-live="polite"></span></div>
+      <div class="choices">
+        <label>Suite<select id="suite"><option value="smoke">Smoke</option><option value="regression">Regression</option></select></label>
+        <label>Version<select id="version"><option value="both">Both versions</option><option>v1</option><option>v2</option></select></label>
+        <label>Criterion<select id="criterion"><option value="all">All criteria</option>${rubric.map(([name])=>`<option>${esc(name)}</option>`).join("")}</select></label>
+        <label>Workflow status<select id="gate"><option value="none">Report only</option><option value="critical">Fail on critical</option><option value="any">Fail on any issue</option></select></label>
+      </div>
+      <div class="row"><h3>Questions</h3><button class="textlink" id="toggle"></button></div>
+      <div id="picker" role="group" aria-label="Question IDs"></div>
+      <p class="runNote">Only applicable questions are shown. Copy the request, open the file in GitHub and replace its contents. Commit to <code>${branch}</code> to start this suite. A new run number lets you repeat the same selection.</p>
+      <div class="requestActions"><button class="btn purple" id="copyRequest">${icon("copy")} Copy request</button><a id="editRequest" class="outline" target="_blank" rel="noopener"></a></div>
+      <details><summary>Preview request</summary><pre id="json"></pre></details>
+    </section>`;
+}
+function setupRequest(){
+  const field = id => document.getElementById(id);
+  const suite = field("suite"), version = field("version"), criterion = field("criterion");
+  const picker = field("picker"), copy = field("copyRequest"), edit = field("editRequest");
+  const checks = () => Array.from(picker.querySelectorAll("input"));
+  function update(){
+    const all = checks();
+    const chosen = all.filter(box=>box.checked);
+    const n = chosen.reduce((sum,box)=>sum+Number(box.dataset.count),0);
+    field("size").textContent = n+" test"+(n===1?"":"s");
+    field("toggle").textContent = chosen.length===all.length ? "Clear all" : "Select all";
+    copy.disabled = !n;
+    copy.innerHTML = icon("copy")+" Copy request";
+    const request = {run:Date.now(),version:version.value,
+      questions:chosen.length===all.length?"all":chosen.map(box=>box.value),
+      criterion:criterion.value,fail_on:field("gate").value};
+    field("json").textContent = n ? JSON.stringify(request,null,2) : "Select at least one question.";
+    edit.href = `${repo}/edit/${branch}/.github/requests/${suite.value}.json`;
+    edit.innerHTML = "Edit "+suite.value+".json on GitHub "+icon("arrow");
+    edit.hidden = !n;
+  }
+  function options(){
+    picker.innerHTML = cases.map(c=>{
+      if(suite.value==="smoke"&&!c.id.startsWith("P")) return "";
+      const count=versions.filter(v=>(version.value==="both"||version.value===v) &&
+        (criterion.value==="all"||review.applicable[`${c.id}-${v}`].includes(criterion.value))).length;
+      return count ? `<label title="${esc(c.title)}"><input type="checkbox" data-count="${count}" value="${c.id}" checked><span>${c.id}</span></label>` : "";
+    }).join("");
+    update();
+  }
+  [suite,version,criterion].forEach(el=>el.onchange=options);
+  picker.onchange=field("gate").onchange=update;
+  field("toggle").onclick=()=>{
+    const all=checks(), select=!all.every(box=>box.checked);
+    all.forEach(box=>box.checked=select);
+    update();
+  };
+  copy.onclick=async()=>{
+    update();
+    try { await navigator.clipboard.writeText(field("json").textContent); copy.textContent="Copied"; }
+    catch { document.querySelector(".request details").open=true;
+      window.getSelection().selectAllChildren(field("json")); copy.textContent="Selected for copying"; }
+  };
+  options();
+}
+
 function render(){
   const [section,key] = location.hash.slice(1).split("/");
   const item = section==="case" && byId(key);
@@ -168,6 +255,9 @@ function render(){
     main.innerHTML = grading();
   } else if(section==="decision"){
     main.innerHTML = decision();
+  } else if(section==="reports"){
+    main.innerHTML = reports();
+    setupRequest();
   } else if(section==="automation"){
     main.innerHTML = automation();
     document.querySelector("#copyButton").onclick = async event => {
