@@ -40,11 +40,6 @@ def select(suite, request):
         ids = wanted
 
     # The review determines applicability only. Tests use the actual answer text.
-    with (ROOT / "rubric_grades.csv").open(encoding="utf-8") as f:
-        grid = csv.DictReader(f)
-        if grid.fieldnames != ["id", "version", *criteria]:
-            raise ValueError("Review grid and rubric criteria disagree")
-        applicable = {(r["id"], r["version"]): [k for k in criteria if r[k] != "N/A"] for r in grid}
     with (ROOT / "docs" / "meridian-review.csv").open(encoding="utf-8-sig") as f:
         reviewed = {(r["ID"], r["Version"]): (r["Question"], r["Response"]) for r in csv.DictReader(f)}
 
@@ -56,7 +51,7 @@ def select(suite, request):
         for v in VERSIONS:
             if version not in (v, "both"):
                 continue
-            active = [k for k in applicable[pid, v] if criterion in (k, "all")]
+            active = [k for k in data["applicable"][f"{pid}-{v}"] if criterion in (k, "all")]
             if not active:
                 continue
             text = case[v]["text"]
@@ -86,8 +81,13 @@ def score(rows, criterion=None):
             f"{100 * passed / n:.1f}%" if n else "—"]
 
 
-def summary(suite, rows, criteria, mode):
+def summary(suite, rows, criteria, request):
+    policy = {"none": "Report only", "critical": "Fail on critical", "any": "Fail on any issue"}
+    questions = request["questions"]
+    selection = "all" if questions == "all" else ", ".join(dict.fromkeys(r["question"] for r in rows))
     lines = [f"## {suite.title()} · Saved response tests", "",
+             f"**Version** {request['version']} · **Questions** {selection} · "
+             f"**Criterion** {request['criterion']} · **Mode** {policy[request['fail_on']]}", "",
              "| Scope | Total | Passed | Failed | Minor | Critical | Pass rate |",
              "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
     groups = [("All selected", score(rows))]
@@ -98,7 +98,7 @@ def summary(suite, rows, criteria, mode):
             lines.append("| " + " | ".join(map(str, [label, *counts])) + " |")
     lines += ["", "One test per answer. Failed includes minor and critical findings. "
               "The worst issue counts once. Criterion rows overlap and exclude inapplicable answers.",
-              "", f"**Fail workflow on** · {mode}. A successful report job can contain failed answers.",
+              "", "In report-only mode, the job succeeds even if individual answers fail.",
               "", "### Results by answer", "", "| Answer | Result | Grade | Findings |",
               "| --- | --- | --- | --- |"]
     for r in rows:
@@ -135,7 +135,7 @@ def run(suite, request, folder):
             writer.writerow([r["id"], r["grade"], *(r["results"].get(c, "—") for c in criteria),
                              r["reason"], r["expected"], r["text"]])
     mode = request["fail_on"]
-    report = summary(suite, rows, criteria, mode)
+    report = summary(suite, rows, criteria, request)
     (folder / "summary.md").write_text(report, encoding="utf-8")
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:

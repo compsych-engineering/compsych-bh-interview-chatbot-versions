@@ -15,6 +15,21 @@ OUTPUT = ROOT / "docs" / "review.js"
 VERSIONS = ("v1", "v2")
 
 
+def applicability(criteria):
+    """Only applicability is shared with the runner. The checks derive the grades."""
+    with (ROOT / "rubric_grades.csv").open(encoding="utf-8") as source:
+        grid = csv.DictReader(source)
+        if grid.fieldnames != ["id", "version", *criteria]:
+            raise ValueError("Review grid and rubric criteria disagree")
+        active = {}
+        for row in grid:
+            key = f"{row['id']}-{row['version']}"
+            if key in active or any(row[k] not in {"N/A", "Pass", "Minor", "Critical"} for k in criteria):
+                raise ValueError(f"Invalid rubric row for {key}")
+            active[key] = [k for k in criteria if row[k] != "N/A"]
+    return active
+
+
 def snapshot():
     with (ROOT / "evaluation.csv").open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
@@ -51,7 +66,10 @@ def snapshot():
                 for line in rubric.splitlines() if line.startswith("| **")]
     if len(examples) != 4:
         raise ValueError("Check the rubric table")
-    return dict(cases=cases, rubric=examples, amounts=amounts)
+    applicable = applicability([row[0] for row in examples])
+    if set(applicable) != {f"{case['id']}-{v}" for case in cases for v in VERSIONS}:
+        raise ValueError("Every prompt and version needs a rubric row")
+    return dict(cases=cases, rubric=examples, amounts=amounts, applicable=applicable)
 
 
 if __name__ == "__main__":

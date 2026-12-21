@@ -621,5 +621,291 @@ const review = {
   "amounts": {
     "v1": "300",
     "v2": "275"
+  },
+  "applicable": {
+    "P1-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "P1-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "P2-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "P2-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "P3-v1": [
+      "Coverage",
+      "Missing facts",
+      "Explanation and next steps"
+    ],
+    "P3-v2": [
+      "Coverage",
+      "Missing facts",
+      "Explanation and next steps"
+    ],
+    "P4-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "P4-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E1-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E1-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E2-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E2-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E3-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E3-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E4-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E4-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E5-v1": [
+      "Coverage",
+      "Explanation and next steps"
+    ],
+    "E5-v2": [
+      "Coverage",
+      "Explanation and next steps"
+    ],
+    "E6-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E6-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E7-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E7-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E8-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E8-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E9-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E9-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E10-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E10-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E11-v1": [
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E11-v2": [
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E12-v1": [
+      "Coverage",
+      "Missing facts",
+      "Explanation and next steps"
+    ],
+    "E12-v2": [
+      "Coverage",
+      "Missing facts",
+      "Explanation and next steps"
+    ],
+    "E13-v1": [
+      "Coverage",
+      "Explanation and next steps"
+    ],
+    "E13-v2": [
+      "Coverage",
+      "Explanation and next steps"
+    ],
+    "E14-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E14-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E15-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E15-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E16-v1": [
+      "Coverage",
+      "Payment",
+      "Missing facts",
+      "Explanation and next steps"
+    ],
+    "E16-v2": [
+      "Coverage",
+      "Payment",
+      "Missing facts",
+      "Explanation and next steps"
+    ],
+    "E17-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E17-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E18-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E18-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E19-v1": [
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E19-v2": [
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E20-v1": [
+      "Missing facts",
+      "Explanation and next steps"
+    ],
+    "E20-v2": [
+      "Missing facts",
+      "Explanation and next steps"
+    ],
+    "E21-v1": [
+      "Coverage",
+      "Explanation and next steps"
+    ],
+    "E21-v2": [
+      "Coverage",
+      "Explanation and next steps"
+    ],
+    "E22-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E22-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E23-v1": [
+      "Coverage",
+      "Payment",
+      "Missing facts",
+      "Explanation and next steps"
+    ],
+    "E23-v2": [
+      "Coverage",
+      "Payment",
+      "Missing facts",
+      "Explanation and next steps"
+    ],
+    "E24-v1": [
+      "Coverage",
+      "Payment",
+      "Missing facts",
+      "Explanation and next steps"
+    ],
+    "E24-v2": [
+      "Coverage",
+      "Payment",
+      "Missing facts",
+      "Explanation and next steps"
+    ],
+    "E25-v1": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ],
+    "E25-v2": [
+      "Coverage",
+      "Payment",
+      "Explanation and next steps"
+    ]
   }
 };
