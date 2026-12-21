@@ -1,0 +1,30 @@
+name: Regression
+on:
+  push:
+    branches: [codex/chatbot-release-review]
+    paths: [.github/requests/regression.json]
+
+permissions:
+  contents: read
+
+jobs:
+  rubric:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "pytest>=8,<10" "python-dotenv>=1,<2"
+      - name: Check saved answers against the rubric
+        run: python python/run_rubric.py regression
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-report
+          path: python/reports/regression/
+          if-no-files-found: error
