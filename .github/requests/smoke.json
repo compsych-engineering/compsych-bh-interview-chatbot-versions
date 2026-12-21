@@ -1,0 +1,7 @@
+{
+  "run": 1,
+  "version": "both",
+  "questions": "all",
+  "criterion": "all",
+  "fail_on": "none"
+}
