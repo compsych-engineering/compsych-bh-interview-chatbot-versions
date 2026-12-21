@@ -154,6 +154,7 @@ function automation(){
 function render(){
   const [section,key] = location.hash.slice(1).split("/");
   const item = section==="case" && byId(key);
+  if (!item && section!=="responses") search="";
   let active = item ? "responses" : section;
   if (section==="responses"){
     group = groups.find(g=>encodeURIComponent(g)===key) || "All";
@@ -201,15 +202,5 @@ main.addEventListener("click",event=>{
   document.querySelector(focusSelector).focus({preventScroll:true});
   document.querySelector("#inspector").scrollIntoView({block:"nearest"});
 });
-document.querySelector("#export").onclick=()=>{
-  const rows=[["ID","Question","Rules","Expected","Version","Response","Grade","Reason"]];
-  for(const c of cases) for (const v of versions) rows.push([c.id,c.question,c.rules.join(" "),c.expected,v,c[v].text,c[v].grade,c[v].reason]);
-  const csv=rows.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(",")).join("\r\n");
-  const link=document.createElement("a");
-  link.href=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
-  link.download="meridian-review.csv";
-  link.click();
-  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
-};
 window.addEventListener("hashchange",render);
 render();

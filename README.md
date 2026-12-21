@@ -2,7 +2,7 @@
 
 **Hold v2.** Eight questions that passed in v1 now give advice that could change an employee’s payment or coverage. Four earlier critical errors improved. A higher average cannot offset a confirmed harmful answer.
 
-[Open the dashboard](https://lakviat.github.io/compsych-bh-interview-chatbot-versions/) or open [docs/index.html](docs/index.html) in a browser. The report works offline. Select a question in the grid to read both answers. Export CSV downloads the 58 individual verdicts.
+[Open the dashboard](https://lakviat.github.io/compsych-bh-interview-chatbot-versions/) or open [docs/index.html](docs/index.html) in a browser. The report works offline. Select a question in the grid to read both answers. [Export CSV](docs/meridian-review.csv) downloads the 58 individual verdicts.
 
 ## Walkthrough
 
@@ -36,4 +36,4 @@ For each new build, capture a fresh answer to the unchanged P2 question, replace
 
 ## Refresh the dashboard
 
-When fixtures change, review the answers again, update the grades and reasons in the CSV and revisit the release decision. Run `python python/build_review.py` to rebuild the embedded snapshot, then verify the narrative and the test results before publishing. The report uses saved examples and makes no live chatbot or judge calls. In GitHub Pages select the review branch and the `/docs` folder as the publishing source.
+When fixtures change, review the answers again, update the grades and reasons in the CSV and revisit the release decision. Run `python python/build_review.py` to rebuild the embedded snapshot, then verify the narrative and the test results before publishing. The report uses saved examples and makes no live chatbot or judge calls. The fork publishes a copy of `docs/` at the root of its `gh-pages` branch. Refresh that copy after updating the report.
