@@ -4,11 +4,13 @@ It is deliberately unrelated to correctness: it does not look at the policy and 
 about which answers are right. Copy the pattern; replace the criteria with your own.
 Skipped automatically when ANTHROPIC_API_KEY is not set.
 """
-from deepeval.metrics import GEval
-from deepeval.test_case import LLMTestCase, SingleTurnParams
 
 
 def test_example_response_is_polite(judge, prompts, responses):
+    # Let the judge fixture skip offline runs before importing DeepEval.
+    from deepeval.metrics import GEval
+    from deepeval.test_case import LLMTestCase, SingleTurnParams
+
     response = next(r for r in responses if r["id"] == "P1-v1")
 
     metric = GEval(
