@@ -1,8 +1,10 @@
 """Validate the reviewed pairs and embed the snapshot for offline and Pages use."""
 import argparse
 import csv
+import hashlib
 import io
 import json
+import re
 from pathlib import Path
 
 from harness.loader import FIXTURES
@@ -70,6 +72,18 @@ if __name__ == "__main__":
 
     files = {OUTPUT: source.encode("utf-8"),
              OUTPUT.with_name("meridian-review.csv"): export.getvalue().encode("utf-8-sig")}
+    # A cached script from an earlier deployment may expect different HTML.
+    index = OUTPUT.with_name("index.html")
+    html = index.read_text(encoding="utf-8")
+    for name in ("app.js", "style.css", "review.js", "meridian-review.csv"):
+        asset = OUTPUT.with_name(name)
+        content = files[asset] if asset in files else asset.read_bytes()
+        version = hashlib.sha256(content).hexdigest()[:12]
+        pattern = re.escape("./" + name) + r"(?:\?v=[0-9a-f]+)?"
+        html, matches = re.subn(pattern, f"./{name}?v={version}", html)
+        if matches != 1:
+            raise ValueError(f"Expected one link to {name} in the dashboard")
+    files[index] = html.encode("utf-8")
     for file, payload in files.items():
         if args.check:
             if file.read_bytes() != payload:
